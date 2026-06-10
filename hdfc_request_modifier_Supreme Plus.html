@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HDFC Life — API Request Modifier (P1C2PSPE)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --surface2: #f9f8f5;
+    --border: #e2e0d8;
+    --border-strong: #c8c5bc;
+    --text: #1a1916;
+    --text-2: #6b6860;
+    --text-3: #9c9a94;
+    --accent: #d4421c;
+    --accent-soft: #fdf0ec;
+    --accent-border: #f0b9aa;
+    --success: #1a7f4b;
+    --success-soft: #edf8f2;
+    --info: #1a5fa8;
+    --info-soft: #edf3fc;
+    --warn: #a86d1a;
+    --warn-soft: #fdf5e8;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.04);
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  .header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 2rem; display: flex; align-items: center; justify-content: space-between;
+    height: 60px; position: sticky; top: 0; z-index: 100;
+  }
+  .header-brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 32px; height: 32px; background: var(--accent);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  }
+  .brand-icon svg { width: 18px; height: 18px; fill: white; }
+  .brand-name { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .brand-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+  .header-tag {
+    font-size: 11px; font-weight: 500;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid var(--accent-border);
+    padding: 3px 10px; border-radius: 20px; letter-spacing: .02em;
+  }
+
+  .layout {
+    display: grid; grid-template-columns: 1fr 380px;
+    gap: 0; min-height: calc(100vh - 60px);
+  }
+  .main { padding: 2rem; overflow-y: auto; }
+  .sidebar {
+    border-left: 1px solid var(--border); background: var(--surface);
+    padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;
+  }
+
+  .section-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); margin-bottom: 1rem;
+    overflow: hidden; box-shadow: var(--shadow);
+    animation: slideUp .3s ease both;
+  }
+  @keyframes slideUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .section-card:nth-child(1){animation-delay:.05s}
+  .section-card:nth-child(2){animation-delay:.1s}
+  .section-card:nth-child(3){animation-delay:.15s}
+  .section-card:nth-child(4){animation-delay:.2s}
+  .section-card:nth-child(5){animation-delay:.25s}
+  .section-card:nth-child(6){animation-delay:.3s}
+
+  .section-header {
+    padding: .875rem 1.25rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; background: var(--surface2);
+  }
+  .section-icon {
+    width: 28px; height: 28px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .icon-blue  { background: var(--info-soft); color: var(--info); }
+  .icon-pink  { background: #fdf0f5; color: #c0345f; }
+  .icon-green { background: var(--success-soft); color: var(--success); }
+  .icon-orange{ background: var(--warn-soft); color: var(--warn); }
+  .icon-purple{ background: #f4f0fd; color: #6b3ecf; }
+  .icon-teal  { background: #edf8f7; color: #1a7f72; }
+
+  .section-title { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+  .section-desc  { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+  .section-body  { padding: 1.25rem; }
+
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 11px; font-weight: 500; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .field input, .field select {
+    font-family: var(--font); font-size: 13.5px; color: var(--text);
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 8px 11px; outline: none; width: 100%;
+    transition: border-color .15s, background .15s, box-shadow .15s;
+    -webkit-appearance: none;
+  }
+  .field input:hover, .field select:hover { border-color: var(--border-strong); }
+  .field input:focus, .field select:focus {
+    border-color: var(--accent); background: var(--surface);
+    box-shadow: 0 0 0 3px rgba(212,66,28,.1);
+  }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6860' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; cursor: pointer;
+  }
+
+  /* Sidebar */
+  .sidebar-section { display: flex; flex-direction: column; gap: 8px; }
+  .sidebar-label { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+  .endpoint-box {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 12px; font-family: var(--mono); font-size: 11px; color: var(--text-2);
+    word-break: break-all; line-height: 1.5;
+  }
+  .endpoint-method {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    background: var(--accent); color: white; padding: 2px 7px; border-radius: 4px;
+    margin-bottom: 5px; font-family: var(--font); letter-spacing: .04em;
+  }
+  .btn {
+    font-family: var(--font); font-size: 13.5px; font-weight: 500;
+    padding: 10px 16px; border-radius: var(--radius); border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background .15s, transform .1s, box-shadow .15s; width: 100%;
+  }
+  .btn:hover { background: var(--surface2); box-shadow: var(--shadow); }
+  .btn:active { transform: scale(.98); }
+  .btn-send {
+    background: var(--accent); color: white; border-color: var(--accent);
+    font-size: 14px; font-weight: 600; padding: 12px; letter-spacing: -.01em;
+  }
+  .btn-send:hover { background: #be3817; border-color: #be3817; }
+  .btn-send:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+  .divider { height: 1px; background: var(--border); margin: .5rem 0; }
+  .changed-badge {
+    font-size: 10px; font-weight: 600;
+    background: var(--warn-soft); color: var(--warn);
+    border: 1px solid #f0d4aa; padding: 2px 7px; border-radius: 20px;
+    letter-spacing: .02em; display: none; margin-left: auto;
+  }
+  .changed-badge.show { display: inline-block; }
+  .changelog {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 12px; font-size: 12px; color: var(--text-2);
+    min-height: 60px; max-height: 140px; overflow-y: auto; line-height: 1.6;
+  }
+  .changelog-item { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; }
+  .changelog-key { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 500; }
+  .changelog-empty { color: var(--text-3); font-style: italic; }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; width: fit-content;
+  }
+  .status-ok  { background: var(--success-soft); color: var(--success); }
+  .status-err { background: #fef0f0; color: #c0341e; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .res-body {
+    background: #1c1c1c; color: #d4d0c8; font-family: var(--mono); font-size: 11px;
+    border-radius: var(--radius); padding: 12px; max-height: 260px; overflow-y: auto;
+    white-space: pre-wrap; word-break: break-all; line-height: 1.6; border: 1px solid #333;
+  }
+  .res-body::-webkit-scrollbar { width: 4px; }
+  .res-body::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+  .copy-btn {
+    font-family: var(--font); font-size: 11px; background: none; border: none;
+    color: var(--text-3); cursor: pointer; padding: 2px 6px; border-radius: 5px;
+    display: flex; align-items: center; gap: 4px; transition: color .15s, background .15s;
+  }
+  .copy-btn:hover { color: var(--text); background: var(--surface2); }
+  .spinner {
+    width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3);
+    border-top-color: white; border-radius: 50%; animation: spin .6s linear infinite; flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 20 20"><path d="M10 2L3 7v11h4v-6h6v6h4V7L10 2z"/></svg>
+    </div>
+    <div>
+      <div class="brand-name">HDFC Life</div>
+      <div class="brand-sub">API Request Modifier</div>
+    </div>
+  </div>
+  <span class="header-tag">P1C2PSPE · quotefinalizenonassistedjson</span>
+</header>
+
+<div class="layout">
+  <div class="main">
+
+    <!-- Life Assured -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-blue">👤</div>
+        <div><div class="section-title">Life assured</div><div class="section-desc">Primary insured person details</div></div>
+        <span id="badge-la" class="changed-badge">Modified</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid">
+          <div class="field"><label>First name</label><input id="fname" value="Sanket" data-orig="Sanket" /></div>
+          <div class="field"><label>Last name</label><input id="lname" value="Test" data-orig="Test" /></div>
+          <div class="field"><label>Date of birth</label><input id="dob" value="01/01/1990" data-orig="01/01/1990" placeholder="DD/MM/YYYY" /></div>
+          <div class="field"><label>Gender</label>
+            <select id="gender" data-orig="GEN_M">
+              <option value="GEN_M">Male</option>
+              <option value="GEN_F">Female</option>
+            </select>
+          </div>
+          <div class="field"><label>Email</label><input id="email" value="test12@sanity.com" data-orig="test12@sanity.com" /></div>
+          <div class="field"><label>Mobile</label><input id="mobno" value="9999999999" data-orig="9999999999" /></div>
+          <div class="field"><label>State</label><input id="state" value="ANDH" data-orig="ANDH" /></div>
+          <div class="field"><label>City code</label><input id="city" value="CTY_YEMM_NB" data-orig="CTY_YEMM_NB" /></div>
+          <div class="field"><label>Pincode</label><input id="la_pincode" value="400001" data-orig="400001" /></div>
+          <div class="field"><label>Resident status</label>
+            <select id="residentstatus" data-orig="RESS_RI">
+              <option value="RESS_RI">Resident Indian</option>
+              <option value="RESS_NRI">NRI</option>
+              <option value="RESS_PIO">PIO</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Child Details -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-teal">🧒</div>
+        <div><div class="section-title">Child details</div><div class="section-desc">Nominee / beneficiary child info</div></div>
+        <span id="badge-ch" class="changed-badge">Modified</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid">
+          <div class="field"><label>Child first name</label><input id="childfname" value="shailesh" data-orig="shailesh" /></div>
+          <div class="field"><label>Child last name</label><input id="childlname" value="shettar" data-orig="shettar" /></div>
+          <div class="field"><label>Child DOB</label><input id="childdob" value="12/11/2009" data-orig="12/11/2009" placeholder="DD/MM/YYYY" /></div>
+          <div class="field"><label>Education benefit</label>
+            <select id="education_incben" data-orig="No">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+          <div class="field"><label>Payout frequency</label>
+            <select id="payoutfreq" data-orig="Annual">
+              <option value="Annual">Annual</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Quarterly">Quarterly</option>
+              <option value="HalfYearly">Half-yearly</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Husband / WOP Details -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-pink">💑</div>
+        <div><div class="section-title">Husband / WOP details</div><div class="section-desc">Waiver of premium &amp; spouse info</div></div>
+        <span id="badge-hu" class="changed-badge">Modified</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid">
+          <div class="field"><label>Husband first name</label><input id="husbandfname" value="Kumar" data-orig="Kumar" /></div>
+          <div class="field"><label>Husband last name</label><input id="husbandlname" value="Test" data-orig="Test" /></div>
+          <div class="field"><label>Husband DOB</label><input id="husbanddob" value="10/10/1976" data-orig="10/10/1976" placeholder="DD/MM/YYYY" /></div>
+          <div class="field"><label>Occupation</label>
+            <select id="husband_occupation" data-orig="Salaried">
+              <option value="Salaried">Salaried</option>
+              <option value="Self-Employed">Self-Employed</option>
+              <option value="Business">Business</option>
+              <option value="Homemaker">Homemaker</option>
+            </select>
+          </div>
+          <div class="field"><label>Marital status</label>
+            <select id="WOP_maritalstatus" data-orig="Married">
+              <option value="Married">Married</option>
+              <option value="Single">Single</option>
+              <option value="Divorced">Divorced</option>
+              <option value="Widowed">Widowed</option>
+            </select>
+          </div>
+          <div class="field"><label>WOP on husband death</label>
+            <select id="wophusbanddeath" data-orig="No">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+          <div class="field"><label>Spouse SA (₹)</label><input id="spouseSa" value="5000000" data-orig="5000000" /></div>
+          <div class="field"><label>Education qualification</label>
+            <select id="eduqual" data-orig="EDU_QUAL_PG">
+              <option value="EDU_QUAL_PG">Post Graduate</option>
+              <option value="EDU_QUAL_UG">Graduate</option>
+              <option value="EDU_QUAL_HS">Higher Secondary</option>
+              <option value="EDU_QUAL_SSC">SSC</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quote Details -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-green">📋</div>
+        <div><div class="section-title">Quote details</div><div class="section-desc">Coverage, premium and policy parameters</div></div>
+        <span id="badge-qt" class="changed-badge">Modified</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid">
+          <div class="field"><label>Sum assured (₹)</label><input id="sumAssured" value="10000000" data-orig="10000000" /></div>
+          <div class="field"><label>Annual income (₹)</label><input id="AnnualIncome" value="1000000" data-orig="1000000" /></div>
+          <div class="field"><label>Premium</label><input id="premium" value="0" data-orig="0" /></div>
+          <div class="field"><label>Policy term (yrs)</label><input id="term" value="20" data-orig="20" /></div>
+          <div class="field"><label>PPT</label><input id="ppt" value="20" data-orig="20" /></div>
+          <div class="field"><label>Frequency</label>
+            <select id="freq" data-orig="FREQ_4">
+              <option value="FREQ_1">Annual</option>
+              <option value="FREQ_2">Half-yearly</option>
+              <option value="FREQ_4">Quarterly</option>
+              <option value="FREQ_12">Monthly</option>
+            </select>
+          </div>
+          <div class="field"><label>Tobacco status</label>
+            <select id="tobstatus" data-orig="N">
+              <option value="N">Non-smoker</option>
+              <option value="Y">Smoker</option>
+            </select>
+          </div>
+          <div class="field"><label>Option</label><input id="option" value="Life" data-orig="Life" /></div>
+          <div class="field"><label>Option code</label><input id="option_cd" value="LIFE" data-orig="LIFE" /></div>
+          <div class="field"><label>BOP</label>
+            <select id="BOP" data-orig="Classic">
+              <option value="Classic">Classic</option>
+              <option value="Premier">Premier</option>
+            </select>
+          </div>
+          <div class="field"><label>NRI</label>
+            <select id="nri" data-orig="N">
+              <option value="N">No</option>
+              <option value="Y">Yes</option>
+            </select>
+          </div>
+          <div class="field"><label>ROP</label>
+            <select id="rop" data-orig="Yes">
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="field"><label>WOP CI</label>
+            <select id="wopCI" data-orig="Yes">
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="field"><label>ADB</label>
+            <select id="adb" data-orig="No">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+          <div class="field"><label>Occupation type</label>
+            <select id="occutype" data-orig="OCCT_SALR">
+              <option value="OCCT_SALR">Salaried</option>
+              <option value="OCCT_SEBS">Self-employed business</option>
+              <option value="OCCT_SEPF">Self-employed professional</option>
+              <option value="OCCT_HMKR">Homemaker</option>
+            </select>
+          </div>
+          <div class="field"><label>Pincode</label><input id="pincode" value="400001" data-orig="400001" /></div>
+          <div class="field"><label>PPT option</label>
+            <select id="pptOption" data-orig="REGULAR">
+              <option value="REGULAR">Regular</option>
+              <option value="LIMITED">Limited</option>
+              <option value="SINGLE">Single</option>
+            </select>
+          </div>
+          <div class="field"><label>Is salaried</label>
+            <select id="isSaliried" data-orig="1">
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </div>
+          <div class="field"><label>Terminal illness</label>
+            <select id="terminalIllness" data-orig="Yes">
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction / Header -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-orange">⚙️</div>
+        <div><div class="section-title">Transaction &amp; header</div><div class="section-desc">API credentials and session identifiers</div></div>
+        <span id="badge-tx" class="changed-badge">Modified</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid">
+          <div class="field"><label>User ID</label><input id="userid" value="pb_ocp_001" data-orig="pb_ocp_001" /></div>
+          <div class="field"><label>Transaction ID</label><input id="txnid" value="113934217992" data-orig="113934217992" /></div>
+          <div class="field"><label>Source</label><input id="source" value="OCP_ONLINE" data-orig="OCP_ONLINE" /></div>
+          <div class="field"><label>Agent code</label><input id="agentcd" value="01029859" data-orig="01029859" /></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Endpoint</div>
+      <div class="endpoint-box">
+        <div class="endpoint-method">POST</div>
+        https://integrate-u.hdfclife.com/uatp/api/quote/quotefinalizenonassistedjson
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sidebar-section">
+      <button class="btn btn-send" id="send-btn" onclick="sendRequest()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Send request
+      </button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn" onclick="copyJSON()" id="copy-json-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy JSON
+        </button>
+        <button class="btn" onclick="generateTxnId()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+          New TxnID
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sidebar-section" id="res-section" style="display:none;">
+      <div class="sidebar-label">Response</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div id="status-line"></div>
+        <div class="res-body" id="res-body"></div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="copy-btn" onclick="copyResponse()">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy response
+          </button>
+        </div>
+      </div>
+      <div class="divider"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Changes made</div>
+      <div class="changelog" id="changelog">
+        <span class="changelog-empty">No changes yet — fields match original</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section" style="margin-top:auto;">
+      <button class="btn" onclick="resetAll()" style="font-size:12px;color:var(--text-3);">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        Reset all to original
+      </button>
+    </div>
+  </aside>
+</div>
+
+<script>
+const ORIG = {
+  fname:'Sanket', lname:'Test', dob:'01/01/1990', gender:'GEN_M',
+  email:'test12@sanity.com', mobno:'9999999999', state:'ANDH', city:'CTY_YEMM_NB',
+  la_pincode:'400001', residentstatus:'RESS_RI',
+  childfname:'shailesh', childlname:'shettar', childdob:'12/11/2009',
+  education_incben:'No', payoutfreq:'Annual',
+  husbandfname:'Kumar', husbandlname:'Test', husbanddob:'10/10/1976',
+  husband_occupation:'Salaried', WOP_maritalstatus:'Married',
+  wophusbanddeath:'No', spouseSa:'5000000', eduqual:'EDU_QUAL_PG',
+  sumAssured:'10000000', AnnualIncome:'1000000', premium:'0',
+  term:'20', ppt:'20', freq:'FREQ_4', tobstatus:'N', option:'Life',
+  option_cd:'LIFE', BOP:'Classic', nri:'N', rop:'Yes', wopCI:'Yes',
+  adb:'No', occutype:'OCCT_SALR', pincode:'400001', pptOption:'REGULAR',
+  isSaliried:'1', terminalIllness:'Yes',
+  userid:'pb_ocp_001', txnid:'113934217992', source:'OCP_ONLINE', agentcd:'01029859'
+};
+
+const LABELS = {
+  fname:'First name', lname:'Last name', dob:'DOB', gender:'Gender',
+  email:'Email', mobno:'Mobile', state:'State', city:'City',
+  la_pincode:'LA Pincode', residentstatus:'Resident status',
+  childfname:'Child fname', childlname:'Child lname', childdob:'Child DOB',
+  education_incben:'Edu benefit', payoutfreq:'Payout freq',
+  husbandfname:'Husband fname', husbandlname:'Husband lname', husbanddob:'Husband DOB',
+  husband_occupation:'Husband occ', WOP_maritalstatus:'Marital status',
+  wophusbanddeath:'WOP husband death', spouseSa:'Spouse SA', eduqual:'Edu qual',
+  sumAssured:'Sum assured', AnnualIncome:'Annual income', premium:'Premium',
+  term:'Term', ppt:'PPT', freq:'Frequency', tobstatus:'Tobacco',
+  option:'Option', option_cd:'Option code', BOP:'BOP', nri:'NRI', rop:'ROP',
+  wopCI:'WOP CI', adb:'ADB', occutype:'Occ type', pincode:'Pincode',
+  pptOption:'PPT option', isSaliried:'Is salaried', terminalIllness:'Terminal illness',
+  userid:'User ID', txnid:'TxnID', source:'Source', agentcd:'Agent code'
+};
+
+const SECTIONS = {
+  'badge-la': ['fname','lname','dob','gender','email','mobno','state','city','la_pincode','residentstatus'],
+  'badge-ch': ['childfname','childlname','childdob','education_incben','payoutfreq'],
+  'badge-hu': ['husbandfname','husbandlname','husbanddob','husband_occupation','WOP_maritalstatus','wophusbanddeath','spouseSa','eduqual'],
+  'badge-qt': ['sumAssured','AnnualIncome','premium','term','ppt','freq','tobstatus','option','option_cd','BOP','nri','rop','wopCI','adb','occutype','pincode','pptOption','isSaliried','terminalIllness'],
+  'badge-tx': ['userid','txnid','source','agentcd']
+};
+
+function v(id){ return document.getElementById(id).value; }
+
+function buildPayload(){
+  return {
+    head:{ source:v('source'), userid:v('userid'), txnid:v('txnid') },
+    body:{
+      quotedtls:{
+        WOP_maritalstatus:v('WOP_maritalstatus'),
+        incpDt:"06/05/2026", PersonaBasedFlg:"Yes",
+        corresPincode:"0", pincode:v('pincode'),
+        qtDt:"06/05/2026", jnk:"N", nri:v('nri'), premium:v('premium'),
+        sumAssured:v('sumAssured'), term:v('term'), ppt:v('ppt'),
+        freq:v('freq'), paymethod:"MOP_ONLINE", touchpoint:"OCP",
+        product:"P1C2PSPE", option:v('option'), qtstatus:"FINALIZED",
+        tobstatus:v('tobstatus'), isInsured:"Y", qniproduct:"P1C2PSPE",
+        education_incben:v('education_incben'),
+        childfname:v('childfname'), childlname:v('childlname'), childdob:v('childdob'),
+        payoutfreq:v('payoutfreq'), wophusbanddeath:v('wophusbanddeath'),
+        husbandfname:v('husbandfname'), husbandlname:v('husbandlname'),
+        husbanddob:v('husbanddob'), husband_occupation:v('husband_occupation'),
+        eduqual:v('eduqual'), spouseSa:v('spouseSa'),
+        lifeassured:[{
+          fname:v('fname'), lname:v('lname'), dob:v('dob'),
+          gender:v('gender'), email:v('email'),
+          mobno:v('mobno'), mobnopre:"91",
+          residentstatus:v('residentstatus'),
+          state:v('state'), city:v('city'), isPrimary:"Y",
+          pincode:v('la_pincode')
+        }],
+        BOP:v('BOP'), prodcat_cd:"PROT", pptOption:v('pptOption'),
+        proposerBuyingForItself:"Yes", isproposer:"Y",
+        option_cd:v('option_cd'), topupFlag:"N", prmmulfactor:"1",
+        isExCustomer:"N", occutype:v('occutype'), rop:v('rop'),
+        adb:v('adb'), is_ex_cust_disc_logic:"0", isAgent:"0",
+        isEmpOfHdfc:"0", SaFactor:"A", wopCI:v('wopCI'),
+        wopTotalDisability:"No", ladb:"0", ladb_year:"0",
+        ladb_percentage:"50", ladb_freq:"Annual", amrtzRate:"0",
+        life_opt:"LIFE", spflag:"LIFE", isnpFlg:"N", lifeStage:"0",
+        isSaliried:v('isSaliried'), isSpouse:"0",
+        terminalIllness:v('terminalIllness'), la_renew:"0",
+        smart_exit:"0", isEmpHdfcGrp:"0", AnnualIncome:v('AnnualIncome'),
+        gstWaiver:"N", ppsFlg:"No", isHdfcEmp:"No"
+      },
+      outputFmt:"JSON", totpremium:"0",
+      agentcd:v('agentcd'), opssource:"P1C2PSPE",
+      opsjourney:"SH", generateonlyflag:"N"
+    }
+  };
+}
+
+function updateChangelog(){
+  const cl = document.getElementById('changelog');
+  const changes = [];
+  Object.keys(ORIG).forEach(id => {
+    const el = document.getElementById(id);
+    if(el && el.value !== ORIG[id]) changes.push({ label: LABELS[id]||id, to: el.value });
+  });
+  Object.entries(SECTIONS).forEach(([badge, fields])=>{
+    const b = document.getElementById(badge);
+    if(b) b.classList.toggle('show', fields.some(f=>{ const el=document.getElementById(f); return el && el.value !== ORIG[f]; }));
+  });
+  cl.innerHTML = changes.length === 0
+    ? '<span class="changelog-empty">No changes yet — fields match original</span>'
+    : changes.map(c => `<div class="changelog-item"><span class="changelog-key">${c.label}</span><span style="color:var(--text-3)">→</span><span>${c.to}</span></div>`).join('');
+}
+
+document.querySelectorAll('input, select').forEach(el => {
+  el.addEventListener('input', updateChangelog);
+  el.addEventListener('change', updateChangelog);
+});
+
+let lastResponse = '';
+
+async function sendRequest(){
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Sending…';
+  document.getElementById('res-section').style.display = 'flex';
+  document.getElementById('res-section').style.flexDirection = 'column';
+  document.getElementById('status-line').innerHTML = '';
+  document.getElementById('res-body').textContent = 'Waiting for response…';
+  const t0 = Date.now();
+  try {
+    const res = await fetch('https://integrate-u.hdfclife.com/uatp/api/quote/quotefinalizenonassistedjson',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify(buildPayload())
+    });
+    const elapsed = Date.now()-t0;
+    const text = await res.text();
+    lastResponse = text;
+    let pretty = text;
+    try { pretty = JSON.stringify(JSON.parse(text),null,2); } catch(e){}
+    const badge = document.createElement('div');
+    badge.className = 'status-badge ' + (res.ok?'status-ok':'status-err');
+    badge.innerHTML = `<span class="status-dot"></span>${res.status} ${res.statusText} &nbsp;·&nbsp; ${elapsed}ms`;
+    document.getElementById('status-line').innerHTML = '';
+    document.getElementById('status-line').appendChild(badge);
+    document.getElementById('res-body').textContent = pretty;
+  } catch(e) {
+    document.getElementById('status-line').innerHTML = '<div class="status-badge status-err"><span class="status-dot"></span>Network / CORS error</div>';
+    document.getElementById('res-body').textContent = e.message + '\n\n(The endpoint may require same-origin or a CORS proxy)';
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send request';
+}
+
+function copyJSON(){
+  navigator.clipboard.writeText(JSON.stringify(buildPayload(),null,2)).then(()=>{
+    const b = document.getElementById('copy-json-btn');
+    b.innerHTML = '✓ Copied!';
+    setTimeout(()=>b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy JSON', 1600);
+  });
+}
+
+function copyResponse(){
+  navigator.clipboard.writeText(lastResponse);
+}
+
+function generateTxnId(){
+  document.getElementById('txnid').value = Date.now().toString() + Math.floor(Math.random()*1000);
+  updateChangelog();
+}
+
+function resetAll(){
+  Object.keys(ORIG).forEach(id=>{ const el=document.getElementById(id); if(el) el.value=ORIG[id]; });
+  updateChangelog();
+}
+
+updateChangelog();
+</script>
+</body>
+</html>

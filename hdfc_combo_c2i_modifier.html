@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HDFC Life — Combo Plan Modifier (C2I)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --surface2: #f9f8f5;
+    --border: #e2e0d8;
+    --border-strong: #c8c5bc;
+    --text: #1a1916;
+    --text-2: #6b6860;
+    --text-3: #9c9a94;
+    --accent: #d4421c;
+    --accent-soft: #fdf0ec;
+    --accent-border: #f0b9aa;
+    --success: #1a7f4b;
+    --success-soft: #edf8f2;
+    --info: #1a5fa8;
+    --info-soft: #edf3fc;
+    --warn: #a86d1a;
+    --warn-soft: #fdf5e8;
+    --parent: #6b3ecf;
+    --parent-soft: #f4f0fd;
+    --child: #1a7f72;
+    --child-soft: #edf8f7;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.04);
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between;
+    height: 60px; position: sticky; top: 0; z-index: 200;
+  }
+  .header-brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .brand-icon svg { width: 18px; height: 18px; fill: white; }
+  .brand-name { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .brand-sub  { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+  .header-tags { display: flex; gap: 8px; align-items: center; }
+  .header-tag {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 20px; letter-spacing: .02em;
+  }
+  .tag-parent { background: var(--parent-soft); color: var(--parent); border: 1px solid #d4c5f5; }
+  .tag-child  { background: var(--child-soft);  color: var(--child);  border: 1px solid #b5e0dc; }
+
+  /* ── TABS ── */
+  .tabs-bar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem; display: flex; gap: 0; position: sticky; top: 60px; z-index: 190;
+  }
+  .tab-btn {
+    font-family: var(--font); font-size: 13px; font-weight: 500;
+    padding: 13px 20px; border: none; background: none; cursor: pointer;
+    color: var(--text-3); border-bottom: 2px solid transparent; transition: all .15s;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active-parent { color: var(--parent); border-bottom-color: var(--parent); }
+  .tab-btn.active-child  { color: var(--child);  border-bottom-color: var(--child); }
+  .tab-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-parent { background: var(--parent); }
+  .dot-child  { background: var(--child); }
+  .step-badge {
+    font-size: 10px; font-weight: 700; width: 18px; height: 18px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-parent { background: var(--parent-soft); color: var(--parent); }
+  .step-child  { background: var(--child-soft);  color: var(--child); }
+
+  /* ── PANES ── */
+  .pane { display: none; }
+  .pane.active { display: flex; }
+
+  /* ── LAYOUT ── */
+  .layout { display: grid; grid-template-columns: 1fr 360px; gap: 0; min-height: calc(100vh - 104px); }
+  .main { padding: 1.5rem; overflow-y: auto; }
+  .sidebar {
+    border-left: 1px solid var(--border); background: var(--surface);
+    padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem;
+    overflow-y: auto;
+  }
+
+  /* ── SECTION CARDS ── */
+  .section-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); margin-bottom: 1rem;
+    overflow: hidden; box-shadow: var(--shadow);
+    animation: slideUp .25s ease both;
+  }
+  @keyframes slideUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .section-header {
+    padding: .75rem 1.125rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 9px; background: var(--surface2);
+  }
+  .section-icon {
+    width: 28px; height: 28px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+  }
+  .icon-blue   { background: var(--info-soft);   color: var(--info); }
+  .icon-green  { background: var(--success-soft); color: var(--success); }
+  .icon-orange { background: var(--warn-soft);    color: var(--warn); }
+  .icon-purple { background: var(--parent-soft);  color: var(--parent); }
+  .icon-teal   { background: var(--child-soft);   color: var(--child); }
+  .section-title { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+  .section-desc  { font-size: 11.5px; color: var(--text-3); margin-top: 1px; }
+  .section-body  { padding: 1.125rem; }
+  .changed-badge {
+    font-size: 10px; font-weight: 600;
+    background: var(--warn-soft); color: var(--warn);
+    border: 1px solid #f0d4aa; padding: 2px 7px; border-radius: 20px;
+    letter-spacing: .02em; display: none; margin-left: auto;
+  }
+  .changed-badge.show { display: inline-block; }
+
+  /* ── FIELDS ── */
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; font-weight: 500; color: var(--text-2); text-transform: uppercase; letter-spacing: .05em; }
+  .field input, .field select {
+    font-family: var(--font); font-size: 13px; color: var(--text);
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 7px 10px; outline: none; width: 100%;
+    transition: border-color .15s, background .15s, box-shadow .15s; -webkit-appearance: none;
+  }
+  .field input:hover, .field select:hover { border-color: var(--border-strong); }
+  .field input:focus, .field select:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px rgba(212,66,28,.09); }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6860' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; cursor: pointer;
+  }
+  /* child-entry highlight */
+  .field input.child-entry { border-left: 3px solid var(--child); background: #f4fdfb; }
+  .field input.child-entry:focus { border-color: var(--child); box-shadow: 0 0 0 3px rgba(26,127,114,.1); }
+
+  /* ── FLOW BANNER ── */
+  .flow-banner {
+    background: var(--parent-soft); border: 1px solid #d4c5f5; border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem; margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 12px;
+  }
+  .flow-banner.child-banner { background: var(--child-soft); border-color: #b5e0dc; }
+  .flow-num {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .fn-parent { background: var(--parent); color: white; }
+  .fn-child  { background: var(--child);  color: white; }
+  .flow-text { font-size: 13px; line-height: 1.55; color: var(--text-2); }
+  .flow-text strong { color: var(--text); }
+
+  /* ── SIDEBAR ── */
+  .sidebar-section { display: flex; flex-direction: column; gap: 7px; }
+  .sidebar-label { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+  .endpoint-box {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 9px 11px; font-family: var(--mono); font-size: 10.5px; color: var(--text-2);
+    word-break: break-all; line-height: 1.5;
+  }
+  .endpoint-method {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    color: white; padding: 2px 7px; border-radius: 4px;
+    margin-bottom: 4px; font-family: var(--font); letter-spacing: .04em;
+  }
+  .em-parent { background: var(--parent); }
+  .em-child  { background: var(--child); }
+
+  .btn {
+    font-family: var(--font); font-size: 13px; font-weight: 500;
+    padding: 9px 14px; border-radius: var(--radius); border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background .15s, transform .1s, box-shadow .15s; width: 100%;
+  }
+  .btn:hover { background: var(--surface2); box-shadow: var(--shadow); }
+  .btn:active { transform: scale(.98); }
+  .btn-copy-parent { background: var(--parent); color: white; border-color: var(--parent); font-size: 13.5px; font-weight: 600; padding: 11px; letter-spacing: -.01em; }
+  .btn-copy-parent:hover { background: #5a30b0; border-color: #5a30b0; }
+  .btn-copy-child  { background: var(--child);  color: white; border-color: var(--child);  font-size: 13.5px; font-weight: 600; padding: 11px; letter-spacing: -.01em; }
+  .btn-copy-child:hover  { background: #15665e; border-color: #15665e; }
+
+  .divider { height: 1px; background: var(--border); margin: .25rem 0; }
+  .changelog {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 9px 11px; font-size: 11.5px; color: var(--text-2);
+    min-height: 56px; max-height: 130px; overflow-y: auto; line-height: 1.6;
+  }
+  .changelog-item { display: flex; gap: 5px; align-items: baseline; padding: 1px 0; }
+  .changelog-key   { font-family: var(--mono); font-size: 10.5px; color: var(--accent); font-weight: 500; }
+  .changelog-empty { color: var(--text-3); font-style: italic; }
+
+  /* ── JSON PREVIEW ── */
+  .json-preview {
+    background: #1c1c1c; color: #d4d0c8; font-family: var(--mono); font-size: 10.5px;
+    border-radius: var(--radius); padding: 10px; max-height: 220px; overflow-y: auto;
+    white-space: pre-wrap; word-break: break-all; line-height: 1.55; border: 1px solid #333;
+  }
+  .json-preview::-webkit-scrollbar { width: 4px; }
+  .json-preview::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+  .copy-btn {
+    font-family: var(--font); font-size: 11px; background: none; border: none;
+    color: var(--text-3); cursor: pointer; padding: 2px 6px; border-radius: 5px;
+    display: flex; align-items: center; gap: 4px; transition: color .15s, background .15s;
+  }
+  .copy-btn:hover { color: var(--text); background: var(--surface2); }
+
+  /* copied flash */
+  .flash { animation: flashIn .5s ease; }
+  @keyframes flashIn { 0%{background:#d4fde8} 100%{background:transparent} }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 20 20"><path d="M10 2L3 7v11h4v-6h6v6h4V7L10 2z"/></svg>
+    </div>
+    <div>
+      <div class="brand-name">HDFC Life</div>
+      <div class="brand-sub">Combo Plan Request Modifier</div>
+    </div>
+  </div>
+  <div class="header-tags">
+    <span class="header-tag tag-parent">① P1C2PSNE · Parent</span>
+    <span class="header-tag tag-child">② ULC2IPS · Child</span>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <button class="tab-btn active-parent" id="tab-parent" onclick="switchTab('parent')">
+    <span class="step-badge step-parent">1</span>
+    <span class="tab-dot dot-parent"></span>
+    Parent Request  <small style="font-size:11px;opacity:.7">(P1C2PSNE)</small>
+  </button>
+  <button class="tab-btn" id="tab-child" onclick="switchTab('child')">
+    <span class="step-badge step-child">2</span>
+    <span class="tab-dot dot-child"></span>
+    Child Request  <small style="font-size:11px;opacity:.7">(ULC2IPS)</small>
+  </button>
+</div>
+
+<!-- ═══════════════════════════════════════ PARENT PANE ═══════════════════ -->
+<div class="pane active" id="pane-parent">
+<div class="layout">
+<div class="main">
+
+  <div class="flow-banner">
+    <div class="flow-num fn-parent">1</div>
+    <div class="flow-text">
+      <strong>Parent request (P1C2PSNE — Click 2 Protect Supreme Plus)</strong><br>
+      Modify the fields below → click <strong>Copy JSON</strong> → paste in Postman and hit the endpoint.
+      From the response, note the <code style="font-family:var(--mono);font-size:11px">appNo</code>, <code style="font-family:var(--mono);font-size:11px">mymixid</code> and <code style="font-family:var(--mono);font-size:11px">premium</code> values, then enter them on the <strong>Child tab</strong>.
+    </div>
+  </div>
+
+  <!-- Life Assured -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon icon-blue">👤</div>
+      <div><div class="section-title">Life Assured</div><div class="section-desc">Primary insured person details</div></div>
+      <span id="p-badge-la" class="changed-badge">Modified</span>
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field"><label>First name</label><input id="p_fname" value="Suresh" /></div>
+        <div class="field"><label>Last name</label><input id="p_lname" value="Kumar" /></div>
+        <div class="field"><label>Date of birth</label><input id="p_dob" value="12/01/1998" placeholder="DD/MM/YYYY" /></div>
+        <div class="field"><label>Gender</label>
+          <select id="p_gender">
+            <option value="GEN_M">Male</option>
+            <option value="GEN_F">Female</option>
+          </select>
+        </div>
+        <div class="field"><label>Email</label><input id="p_email" value="sureshkumar33@sanity.com" /></div>
+        <div class="field"><label>Mobile</label><input id="p_mobno" value="9999999999" /></div>
+        <div class="field"><label>Mobile prefix</label><input id="p_mobnopre" value="91" /></div>
+        <div class="field"><label>State code</label><input id="p_state" value="MAHA" /></div>
+        <div class="field"><label>City code</label><input id="p_city" value="CTY_MUMB21" /></div>
+        <div class="field"><label>Resident status</label>
+          <select id="p_residentstatus">
+            <option value="RESS_RI">Resident Indian</option>
+            <option value="RESS_NRI">NRI</option>
+            <option value="RESS_PIO">PIO</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quote Details -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon icon-green">📋</div>
+      <div><div class="section-title">Quote Details</div><div class="section-desc">Product parameters &amp; coverage</div></div>
+      <span id="p-badge-qt" class="changed-badge">Modified</span>
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field"><label>Sum Assured (₹)</label><input id="p_sumAssured" value="5000000" /></div>
+        <div class="field"><label>Annual Income (₹)</label><input id="p_AnnualIncome" value="2500000" /></div>
+        <div class="field"><label>Premium</label><input id="p_premium" value="0" /></div>
+        <div class="field"><label>Term (yrs)</label><input id="p_term" value="33" /></div>
+        <div class="field"><label>PPT (yrs)</label><input id="p_ppt" value="10" /></div>
+        <div class="field"><label>Frequency</label>
+          <select id="p_freq">
+            <option value="FREQ_1">Annual</option>
+            <option value="FREQ_2">Half-yearly</option>
+            <option value="FREQ_4" selected>Quarterly</option>
+            <option value="FREQ_12">Monthly</option>
+          </select>
+        </div>
+        <div class="field"><label>Tobacco status</label>
+          <select id="p_tobstatus">
+            <option value="N" selected>Non-smoker</option>
+            <option value="Y">Smoker</option>
+          </select>
+        </div>
+        <div class="field"><label>Option</label><input id="p_option" value="Life" /></div>
+        <div class="field"><label>Option code</label><input id="p_option_cd" value="LIFE_A_RP" /></div>
+        <div class="field"><label>NRI</label>
+          <select id="p_nri">
+            <option value="N" selected>No</option>
+            <option value="Y">Yes</option>
+          </select>
+        </div>
+        <div class="field"><label>ROP</label>
+          <select id="p_rop">
+            <option value="No" selected>No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+        <div class="field"><label>WOP CI</label>
+          <select id="p_wopCI">
+            <option value="No" selected>No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+        <div class="field"><label>ADB</label>
+          <select id="p_adb">
+            <option value="No" selected>No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+        <div class="field"><label>PPT Option</label>
+          <select id="p_pptOption">
+            <option value="REGULAR">Regular</option>
+            <option value="LIMITED" selected>Limited</option>
+            <option value="SINGLE">Single</option>
+          </select>
+        </div>
+        <div class="field"><label>Occupation type</label>
+          <select id="p_occutype">
+            <option value="OCCT_SALR" selected>Salaried</option>
+            <option value="OCCT_SEBS">Self-emp (business)</option>
+            <option value="OCCT_SEPF">Self-emp (prof)</option>
+            <option value="OCCT_HMKR">Homemaker</option>
+          </select>
+        </div>
+        <div class="field"><label>Is salaried</label>
+          <select id="p_isSaliried">
+            <option value="1" selected>Yes</option>
+            <option value="0">No</option>
+          </select>
+        </div>
+        <div class="field"><label>Terminal illness</label>
+          <select id="p_terminalIllness">
+            <option value="Yes" selected>Yes</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+        <div class="field"><label>MyMix combined prem</label><input id="p_mymixcombinedprem" value="4791" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction / Header -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon icon-orange">⚙️</div>
+      <div><div class="section-title">Transaction &amp; Header</div><div class="section-desc">API credentials and session IDs</div></div>
+      <span id="p-badge-tx" class="changed-badge">Modified</span>
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field"><label>User ID</label><input id="p_userid" value="pb_ocp_001" /></div>
+        <div class="field"><label>Transaction ID</label>
+          <div style="display:flex;gap:6px">
+            <input id="p_txnid" value="payRhbhGWf8N0F0HU" style="flex:1" />
+            <button class="btn" style="width:auto;padding:7px 10px;flex-shrink:0;font-size:11px" onclick="genTxn('p_txnid')" title="Generate new TxnID">⟳</button>
+          </div>
+        </div>
+        <div class="field"><label>Source</label><input id="p_source" value="OCP_ONLINE" /></div>
+        <div class="field"><label>Agent code</label><input id="p_agentcd" value="01029862" /></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- PARENT SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Endpoint</div>
+    <div class="endpoint-box">
+      <div class="endpoint-method em-parent">POST</div>
+      https://integrate-u.hdfclife.com/uatp/api/quote/quotefinalizenonassistedjson
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="sidebar-section">
+    <button class="btn btn-copy-parent" id="p-copy-btn" onclick="copyParent()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      Copy Parent JSON
+    </button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="btn" onclick="genTxn('p_txnid')" style="font-size:12px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        New TxnID
+      </button>
+      <button class="btn" onclick="resetParent()" style="font-size:12px;color:var(--text-3);">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        Reset
+      </button>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Live JSON preview</div>
+    <div class="json-preview" id="p-preview"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:3px;">
+      <button class="copy-btn" onclick="copyParent()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy JSON
+      </button>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Changes</div>
+    <div class="changelog" id="p-changelog"><span class="changelog-empty">No changes yet</span></div>
+  </div>
+  <div style="margin-top:auto;padding-top:10px">
+    <button class="btn btn-copy-child" onclick="switchTab('child')" style="font-size:12.5px;">
+      Done with Parent? Go to Child →
+    </button>
+  </div>
+</aside>
+</div><!-- /layout -->
+</div><!-- /pane-parent -->
+
+
+<!-- ═══════════════════════════════════════ CHILD PANE ════════════════════ -->
+<div class="pane" id="pane-child">
+<div class="layout">
+<div class="main">
+
+  <div class="flow-banner child-banner">
+    <div class="flow-num fn-child">2</div>
+    <div class="flow-text">
+      <strong>Child request (ULC2IPS — Combo ULIP)</strong><br>
+      Enter the values received from the Parent response into the highlighted fields below (Parent App No, MyMix ID, Parent Premium, etc.), then copy the JSON and hit the child endpoint in Postman.
+    </div>
+  </div>
+
+  <!-- Values from Parent Response -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon icon-teal">🔗</div>
+      <div><div class="section-title">Values from Parent Response</div><div class="section-desc">Enter these manually after hitting the Parent API in Postman</div></div>
+      <span id="c-badge-pr" class="changed-badge">Modified</span>
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field">
+          <label>Parent App No</label>
+          <input id="c_parentappnum" value="1200028016938" class="child-entry" placeholder="From parent response" />
+        </div>
+        <div class="field">
+          <label>MyMix ID</label>
+          <input id="c_mymixid" value="01029862CC2121950036" class="child-entry" placeholder="From parent response" />
+        </div>
+        <div class="field">
+          <label>Parent Premium</label>
+          <input id="c_parentpremium" value="1252" class="child-entry" placeholder="From parent response" />
+        </div>
+        <div class="field">
+          <label>Parent Term (yrs)</label>
+          <input id="c_parentterm" value="33" class="child-entry" placeholder="From parent response" />
+        </div>
+        <div class="field">
+          <label>Parent PPT (yrs)</label>
+          <input id="c_parentppt" value="10" class="child-entry" placeholder="From parent response" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Life Assured (synced from parent by default) -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon icon-blue">👤</div>
+      <div><div class="section-title">Life Assured</div><div class="section-desc">Should match Parent — edit only if different</div></div>
+      <span id="c-badge-la" class="changed-badge">Modified</span>
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field"><label>First name</label><input id="c_fname" value="Suresh" /></div>
+        <div class="field"><label>Last name</label><input id="c_lname" value="Kumar" /></div>
+        <div class="field"><label>Date of birth</label><input id="c_dob" value="12/01/1998" placeholder="DD/MM/YYYY" /></div>
+        <div class="field"><label>Gender</label>
+          <select id="c_gender">
+            <option value="GEN_M">Male</option>
+            <option value="GEN_F">Female</option>
+          </select>
+        </div>
+        <div class="field"><label>Email</label><input id="c_email" value="sureshkumar33@sanity.com" /></div>
+        <div class="field"><label>Mobile</label><input id="c_mobno" value="9999999999" /></div>
+        <div class="field"><label>State code</label><input id="c_state" value="MAHA" /></div>
+        <div class="field"><label>City code</label><input id="c_city" value="CTY_MUMB21" /></div>
+        <div class="field"><label>Resident status</label>
+          <select id="c_residentstatus">
+            <option value="RESS_RI">Resident Indian</option>
+            <option value="RESS_NRI">NRI</option>
+            <option value="RESS_PIO">PIO</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quote Details -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon icon-green">📋</div>
+      <div><div class="section-title">Quote Details</div><div class="section-desc">Child product parameters</div></div>
+      <span id="c-badge-qt" class="changed-badge">Modified</span>
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field"><label>Premium (₹)</label><input id="c_premium" value="3605" /></div>
+        <div class="field"><label>Sum Assured (₹)</label><input id="c_sumAssured" value="432600" /></div>
+        <div class="field"><label>Term (yrs)</label><input id="c_term" value="33" /></div>
+        <div class="field"><label>PPT (yrs)</label><input id="c_ppt" value="10" /></div>
+        <div class="field"><label>Frequency</label>
+          <select id="c_freq">
+            <option value="FREQ_1">Annual</option>
+            <option value="FREQ_2">Half-yearly</option>
+            <option value="FREQ_4" selected>Quarterly</option>
+            <option value="FREQ_12">Monthly</option>
+          </select>
+        </div>
+        <div class="field"><label>Option</label><input id="c_option" value="Classic" /></div>
+        <div class="field"><label>Sub-option</label><input id="c_suboption" value="Fixed Term" /></div>
+        <div class="field"><label>Tobacco status</label>
+          <select id="c_tobstatus">
+            <option value="N" selected>Non-smoker</option>
+            <option value="Y">Smoker</option>
+          </select>
+        </div>
+        <div class="field"><label>PPT Option</label>
+          <select id="c_pptOption">
+            <option value="REGULAR">Regular</option>
+            <option value="LIMITED" selected>Limited</option>
+            <option value="SINGLE">Single</option>
+          </select>
+        </div>
+        <div class="field"><label>Policy charge</label>
+          <select id="c_policy_charge">
+            <option value="Growth" selected>Growth</option>
+            <option value="Classic">Classic</option>
+          </select>
+        </div>
+        <div class="field"><label>NRI</label>
+          <select id="c_nri">
+            <option value="N" selected>No</option>
+            <option value="Y">Yes</option>
+          </select>
+        </div>
+        <div class="field"><label>MyMix combined prem</label><input id="c_mymixcombinedprem" value="4791" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fund Allocation -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon icon-purple">📊</div>
+      <div><div class="section-title">Fund Allocation</div><div class="section-desc">Percentages must total 100</div></div>
+      <span id="c-badge-fd" class="changed-badge">Modified</span>
+    </div>
+    <div class="section-body">
+      <div id="fund-total-warn" style="display:none;background:#fef0f0;color:#c0341e;font-size:12px;padding:7px 10px;border-radius:8px;margin-bottom:10px;border:1px solid #f0b9aa;">
+        ⚠️ Fund percentages must total 100. Current total: <strong id="fund-total-val"></strong>
+      </div>
+      <div class="field-grid" id="fund-grid">
+        <!-- dynamically rendered -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction / Header -->
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon icon-orange">⚙️</div>
+      <div><div class="section-title">Transaction &amp; Header</div><div class="section-desc">Should match Parent TxnID session</div></div>
+      <span id="c-badge-tx" class="changed-badge">Modified</span>
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field"><label>User ID</label><input id="c_userid" value="pb_ocp_001" /></div>
+        <div class="field"><label>Transaction ID</label>
+          <div style="display:flex;gap:6px">
+            <input id="c_txnid" value="payRhbhGWf8N0F0HU" style="flex:1" />
+            <button class="btn" style="width:auto;padding:7px 10px;flex-shrink:0;font-size:11px" onclick="genTxn('c_txnid')" title="Generate new TxnID">⟳</button>
+          </div>
+        </div>
+        <div class="field"><label>Source</label><input id="c_source" value="OCP_ONLINE" /></div>
+        <div class="field"><label>Agent code</label><input id="c_agentcd" value="01029862" /></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- CHILD SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Endpoint</div>
+    <div class="endpoint-box">
+      <div class="endpoint-method em-child">POST</div>
+      https://integrate-u.hdfclife.com/uatp/api/quote/quotefinalizenonassistedjson
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="sidebar-section">
+    <button class="btn btn-copy-child" id="c-copy-btn" onclick="copyChild()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      Copy Child JSON
+    </button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="btn" onclick="genTxn('c_txnid')" style="font-size:12px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        New TxnID
+      </button>
+      <button class="btn" onclick="resetChild()" style="font-size:12px;color:var(--text-3);">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        Reset
+      </button>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Live JSON preview</div>
+    <div class="json-preview" id="c-preview"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:3px;">
+      <button class="copy-btn" onclick="copyChild()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy JSON
+      </button>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Changes</div>
+    <div class="changelog" id="c-changelog"><span class="changelog-empty">No changes yet</span></div>
+  </div>
+  <div style="margin-top:auto;padding-top:10px">
+    <button class="btn" onclick="switchTab('parent')" style="font-size:12px;color:var(--text-3);">
+      ← Back to Parent
+    </button>
+  </div>
+</aside>
+</div><!-- /layout -->
+</div><!-- /pane-child -->
+
+<script>
+// ── FUND CONFIG ──────────────────────────────────────────────────────────────
+const FUNDS = [
+  { name_cd: 'EQUITY_ADVANTAGE_FUND',   label: 'Equity Advantage',    pct: '0'   },
+  { name_cd: 'DIVERSIFIED_EQUITY_FUND', label: 'Diversified Equity',  pct: '0'   },
+  { name_cd: 'BLUE_CHIP_FUND',          label: 'Blue Chip',           pct: '0'   },
+  { name_cd: 'OPPORTUNITIES_FUND',      label: 'Opportunities',       pct: '0'   },
+  { name_cd: 'DISCOVERY_FUND',          label: 'Discovery',           pct: '0'   },
+  { name_cd: 'BALANCED_FUND',           label: 'Balanced',            pct: '0'   },
+  { name_cd: 'BOND_FUND',               label: 'Bond',                pct: '0'   },
+  { name_cd: 'FLEXI_CAP_FUND',          label: 'Flexi Cap',           pct: '0'   },
+  { name_cd: 'TOP_500_SMART_VAL_50_FUND', label: 'Top 500 Smart Val 50', pct: '100' },
+];
+
+function buildFundGrid() {
+  const grid = document.getElementById('fund-grid');
+  grid.innerHTML = '';
+  FUNDS.forEach((f, i) => {
+    const div = document.createElement('div');
+    div.className = 'field';
+    div.innerHTML = `<label>${f.label} %</label><input id="fund_${i}" type="number" min="0" max="100" value="${f.pct}" />`;
+    grid.appendChild(div);
+  });
+  document.querySelectorAll('[id^="fund_"]').forEach(el => {
+    el.addEventListener('input', () => { validateFunds(); updateChildPreview(); updateChildChangelog(); });
+  });
+}
+
+function validateFunds() {
+  const total = FUNDS.reduce((s,_,i) => s + (parseInt(document.getElementById('fund_'+i).value)||0), 0);
+  const warn = document.getElementById('fund-total-warn');
+  document.getElementById('fund-total-val').textContent = total;
+  warn.style.display = total !== 100 ? 'block' : 'none';
+  const badge = document.getElementById('c-badge-fd');
+  if(badge) badge.classList.toggle('show', FUNDS.some((_,i) => (document.getElementById('fund_'+i).value||'0') !== FUNDS[i].pct));
+}
+
+// ── ORIGINALS ────────────────────────────────────────────────────────────────
+const P_ORIG = {
+  p_fname:'Suresh', p_lname:'Kumar', p_dob:'12/01/1998', p_gender:'GEN_M',
+  p_email:'sureshkumar33@sanity.com', p_mobno:'9999999999', p_mobnopre:'91',
+  p_state:'MAHA', p_city:'CTY_MUMB21', p_residentstatus:'RESS_RI',
+  p_sumAssured:'5000000', p_AnnualIncome:'2500000', p_premium:'0',
+  p_term:'33', p_ppt:'10', p_freq:'FREQ_4', p_tobstatus:'N',
+  p_option:'Life', p_option_cd:'LIFE_A_RP', p_nri:'N', p_rop:'No',
+  p_wopCI:'No', p_adb:'No', p_pptOption:'LIMITED', p_occutype:'OCCT_SALR',
+  p_isSaliried:'1', p_terminalIllness:'Yes', p_mymixcombinedprem:'4791',
+  p_userid:'pb_ocp_001', p_txnid:'payRhbhGWf8N0F0HU', p_source:'OCP_ONLINE', p_agentcd:'01029862'
+};
+
+const C_ORIG = {
+  c_parentappnum:'1200028016938', c_mymixid:'01029862CC2121950036',
+  c_parentpremium:'1252', c_parentterm:'33', c_parentppt:'10',
+  c_fname:'Suresh', c_lname:'Kumar', c_dob:'12/01/1998', c_gender:'GEN_M',
+  c_email:'sureshkumar33@sanity.com', c_mobno:'9999999999',
+  c_state:'MAHA', c_city:'CTY_MUMB21', c_residentstatus:'RESS_RI',
+  c_premium:'3605', c_sumAssured:'432600', c_term:'33', c_ppt:'10',
+  c_freq:'FREQ_4', c_tobstatus:'N', c_option:'Classic', c_suboption:'Fixed Term',
+  c_pptOption:'LIMITED', c_policy_charge:'Growth', c_nri:'N', c_mymixcombinedprem:'4791',
+  c_userid:'pb_ocp_001', c_txnid:'payRhbhGWf8N0F0HU', c_source:'OCP_ONLINE', c_agentcd:'01029862'
+};
+
+const P_LABELS = {
+  p_fname:'First name', p_lname:'Last name', p_dob:'DOB', p_gender:'Gender',
+  p_email:'Email', p_mobno:'Mobile', p_state:'State', p_city:'City',
+  p_residentstatus:'Resident status', p_sumAssured:'Sum assured',
+  p_AnnualIncome:'Annual income', p_premium:'Premium', p_term:'Term',
+  p_ppt:'PPT', p_freq:'Frequency', p_tobstatus:'Tobacco', p_option:'Option',
+  p_option_cd:'Option code', p_nri:'NRI', p_rop:'ROP', p_wopCI:'WOP CI',
+  p_adb:'ADB', p_pptOption:'PPT option', p_occutype:'Occupation',
+  p_isSaliried:'Is salaried', p_terminalIllness:'Terminal illness',
+  p_mymixcombinedprem:'MyMix combined prem',
+  p_userid:'User ID', p_txnid:'TxnID', p_source:'Source', p_agentcd:'Agent code'
+};
+
+const C_LABELS = {
+  c_parentappnum:'Parent App No', c_mymixid:'MyMix ID',
+  c_parentpremium:'Parent premium', c_parentterm:'Parent term', c_parentppt:'Parent PPT',
+  c_fname:'First name', c_lname:'Last name', c_dob:'DOB', c_gender:'Gender',
+  c_email:'Email', c_mobno:'Mobile', c_state:'State', c_city:'City',
+  c_residentstatus:'Resident status', c_premium:'Premium', c_sumAssured:'Sum assured',
+  c_term:'Term', c_ppt:'PPT', c_freq:'Frequency', c_tobstatus:'Tobacco',
+  c_option:'Option', c_suboption:'Sub-option', c_pptOption:'PPT option',
+  c_policy_charge:'Policy charge', c_nri:'NRI', c_mymixcombinedprem:'MyMix combined prem',
+  c_userid:'User ID', c_txnid:'TxnID', c_source:'Source', c_agentcd:'Agent code'
+};
+
+const P_SECTIONS = {
+  'p-badge-la': ['p_fname','p_lname','p_dob','p_gender','p_email','p_mobno','p_mobnopre','p_state','p_city','p_residentstatus'],
+  'p-badge-qt': ['p_sumAssured','p_AnnualIncome','p_premium','p_term','p_ppt','p_freq','p_tobstatus','p_option','p_option_cd','p_nri','p_rop','p_wopCI','p_adb','p_pptOption','p_occutype','p_isSaliried','p_terminalIllness','p_mymixcombinedprem'],
+  'p-badge-tx': ['p_userid','p_txnid','p_source','p_agentcd']
+};
+
+const C_SECTIONS = {
+  'c-badge-pr': ['c_parentappnum','c_mymixid','c_parentpremium','c_parentterm','c_parentppt'],
+  'c-badge-la': ['c_fname','c_lname','c_dob','c_gender','c_email','c_mobno','c_state','c_city','c_residentstatus'],
+  'c-badge-qt': ['c_premium','c_sumAssured','c_term','c_ppt','c_freq','c_tobstatus','c_option','c_suboption','c_pptOption','c_policy_charge','c_nri','c_mymixcombinedprem'],
+  'c-badge-tx': ['c_userid','c_txnid','c_source','c_agentcd']
+};
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function v(id){ const el=document.getElementById(id); return el ? el.value : ''; }
+
+function genTxn(targetId){
+  document.getElementById(targetId).value = 'pay' + Math.random().toString(36).slice(2,12).toUpperCase();
+  updateParentPreview(); updateParentChangelog();
+  updateChildPreview();  updateChildChangelog();
+}
+
+function switchTab(tab){
+  document.getElementById('pane-parent').classList.toggle('active', tab==='parent');
+  document.getElementById('pane-child').classList.toggle('active', tab==='child');
+  document.getElementById('tab-parent').className = 'tab-btn' + (tab==='parent'?' active-parent':'');
+  document.getElementById('tab-child').className  = 'tab-btn' + (tab==='child'?' active-child':'');
+}
+
+// ── PARENT PAYLOAD ───────────────────────────────────────────────────────────
+function buildParent(){
+  return {
+    head:{ source:v('p_source'), userid:v('p_userid'), txnid:v('p_txnid') },
+    body:{
+      quotedtls:{
+        incpDt:"19/05/2026", qtDt:"19/05/2026", jnk:"N", nri:v('p_nri'),
+        premium:v('p_premium'), sumAssured:v('p_sumAssured'),
+        term:v('p_term'), ppt:v('p_ppt'), freq:v('p_freq'),
+        paymethod:"MOP_ONLINE", touchpoint:"OCP", product:"P1C2PSNE",
+        option:v('p_option'), qtstatus:"FINALIZED", tobstatus:v('p_tobstatus'),
+        isInsured:"Y", qniproduct:"P1C2PSNE",
+        lifeassured:[{
+          fname:v('p_fname'), lname:v('p_lname'), dob:v('p_dob'),
+          gender:v('p_gender'), email:v('p_email'),
+          mobno:v('p_mobno'), mobnopre:v('p_mobnopre'),
+          residentstatus:v('p_residentstatus'),
+          state:v('p_state'), city:v('p_city'), isPrimary:"Y"
+        }],
+        prodcat_cd:"PROT", pptOption:v('p_pptOption'),
+        proposerBuyingForItself:"Yes", isproposer:"Y",
+        option_cd:v('p_option_cd'), topupFlag:"N", prmmulfactor:"1",
+        isExCustomer:"N", isSpouseOfHdfc:"No", occutype:v('p_occutype'),
+        mymixflg:"Y", comboprodcd:"ULC2IPS", comboflg:"Y",
+        rop:v('p_rop'), adb:v('p_adb'), is_ex_cust_disc_logic:"0",
+        mymixsecflag:"N", mymixprodcd:"CC",
+        mymixcombinedprem:v('p_mymixcombinedprem'),
+        gstWaiver:"N", isAgent:"0", isEmpOfHdfc:"0", SaFactor:"A",
+        wopCI:v('p_wopCI'), wopTotalDisability:"No",
+        ladb:"0", ladb_year:"0", ladb_percentage:"50", ladb_freq:"Annual",
+        amrtzRate:"0", life_opt:"LIFE", spflag:"LIFE", smart_exit:"0",
+        isEmpHdfcGrp:"0", isSpouse:"0", isSaliried:v('p_isSaliried'),
+        terminalIllness:v('p_terminalIllness'), la_renew:"0", lifeStage:"0",
+        AnnualIncome:v('p_AnnualIncome'), ppsFlg:"No", ppsMopFlg:"Annual", isHdfcEmp:"No"
+      },
+      outputFmt:"JSON", totpremium:"0",
+      agentcd:v('p_agentcd'), opssource:"P1C2PSNE",
+      opsjourney:"SH", generateonlyflag:"N"
+    }
+  };
+}
+
+// ── CHILD PAYLOAD ────────────────────────────────────────────────────────────
+function buildChild(){
+  const funds = FUNDS.map((f,i) => ({ percent: document.getElementById('fund_'+i)?.value || f.pct, name_cd: f.name_cd }));
+  return {
+    head:{ source:v('c_source'), userid:v('c_userid'), txnid:v('c_txnid') },
+    body:{
+      quotedtls:{
+        incpDt:"19/05/2026", qtDt:"19/05/2026", jnk:"N", nri:v('c_nri'),
+        fund: funds,
+        premium:v('c_premium'), sumAssured:v('c_sumAssured'),
+        term:v('c_term'), ppt:v('c_ppt'), freq:v('c_freq'),
+        paymethod:"MOP_ONLINE", touchpoint:"OCP", product:"ULC2IPS",
+        option:v('c_option'), suboption:v('c_suboption'),
+        qtstatus:"FINALIZED", tobstatus:v('c_tobstatus'),
+        isInsured:"Y", qniproduct:"ULC2IPS",
+        lifeassured:[{
+          fname:v('c_fname'), lname:v('c_lname'), dob:v('c_dob'),
+          gender:v('c_gender'), email:v('c_email'),
+          mobno:v('c_mobno'), mobnopre:"91",
+          residentstatus:v('c_residentstatus'),
+          state:v('c_state'), city:v('c_city'), isPrimary:"Y"
+        }],
+        pptOption:v('c_pptOption'), proposerBuyingForItself:"Yes", isproposer:"Y",
+        prmmulfactor:"1", mymixid:v('c_mymixid'),
+        mymixflg:"Y", comboprodcd:"P1C2PSNE", comboflg:"Y",
+        parentappnum:v('c_parentappnum'), mymixsecflag:"Y", mymixprodcd:"CC",
+        mymixcombinedprem:v('c_mymixcombinedprem'),
+        parentpremium:v('c_parentpremium'),
+        parentterm:v('c_parentterm'), parentppt:v('c_parentppt'),
+        isnpFlg:"N", policy_charge:v('c_policy_charge')
+      },
+      outputFmt:"JSON", totpremium:"0",
+      agentcd:v('c_agentcd'), opssource:"ULC2IPS",
+      opsjourney:"SH", generateonlyflag:"N",
+      parentappnum:v('c_parentappnum')
+    }
+  };
+}
+
+// ── PREVIEWS ─────────────────────────────────────────────────────────────────
+function updateParentPreview(){
+  document.getElementById('p-preview').textContent = JSON.stringify(buildParent(), null, 2);
+}
+function updateChildPreview(){
+  document.getElementById('c-preview').textContent = JSON.stringify(buildChild(), null, 2);
+}
+
+// ── CHANGELOGS ───────────────────────────────────────────────────────────────
+function updateParentChangelog(){
+  const changes = [];
+  Object.keys(P_ORIG).forEach(id => {
+    const el = document.getElementById(id);
+    if(el && el.value !== P_ORIG[id]) changes.push({ label: P_LABELS[id]||id, to: el.value });
+  });
+  Object.entries(P_SECTIONS).forEach(([badge, fields]) => {
+    const b = document.getElementById(badge);
+    if(b) b.classList.toggle('show', fields.some(f => { const el = document.getElementById(f); return el && el.value !== P_ORIG[f]; }));
+  });
+  const cl = document.getElementById('p-changelog');
+  cl.innerHTML = changes.length === 0
+    ? '<span class="changelog-empty">No changes yet</span>'
+    : changes.map(c => `<div class="changelog-item"><span class="changelog-key">${c.label}</span><span style="color:var(--text-3)">→</span><span>${c.to}</span></div>`).join('');
+}
+
+function updateChildChangelog(){
+  const changes = [];
+  Object.keys(C_ORIG).forEach(id => {
+    const el = document.getElementById(id);
+    if(el && el.value !== C_ORIG[id]) changes.push({ label: C_LABELS[id]||id, to: el.value });
+  });
+  Object.entries(C_SECTIONS).forEach(([badge, fields]) => {
+    const b = document.getElementById(badge);
+    if(b) b.classList.toggle('show', fields.some(f => { const el = document.getElementById(f); return el && el.value !== C_ORIG[f]; }));
+  });
+  const cl = document.getElementById('c-changelog');
+  cl.innerHTML = changes.length === 0
+    ? '<span class="changelog-empty">No changes yet</span>'
+    : changes.map(c => `<div class="changelog-item"><span class="changelog-key">${c.label}</span><span style="color:var(--text-3)">→</span><span>${c.to}</span></div>`).join('');
+}
+
+// ── COPY ─────────────────────────────────────────────────────────────────────
+function copyParent(){
+  navigator.clipboard.writeText(JSON.stringify(buildParent(), null, 2)).then(() => {
+    const b = document.getElementById('p-copy-btn');
+    const orig = b.innerHTML;
+    b.innerHTML = '✓ Copied to clipboard!';
+    b.classList.add('flash');
+    setTimeout(() => { b.innerHTML = orig; b.classList.remove('flash'); }, 1800);
+  });
+}
+
+function copyChild(){
+  const total = FUNDS.reduce((s,_,i) => s + (parseInt(document.getElementById('fund_'+i)?.value)||0), 0);
+  if(total !== 100){
+    alert(`Fund allocation total is ${total}%. It must equal 100 before copying.`);
+    return;
+  }
+  navigator.clipboard.writeText(JSON.stringify(buildChild(), null, 2)).then(() => {
+    const b = document.getElementById('c-copy-btn');
+    const orig = b.innerHTML;
+    b.innerHTML = '✓ Copied to clipboard!';
+    b.classList.add('flash');
+    setTimeout(() => { b.innerHTML = orig; b.classList.remove('flash'); }, 1800);
+  });
+}
+
+// ── RESETS ───────────────────────────────────────────────────────────────────
+function resetParent(){
+  Object.keys(P_ORIG).forEach(id => { const el = document.getElementById(id); if(el) el.value = P_ORIG[id]; });
+  updateParentPreview(); updateParentChangelog();
+}
+
+function resetChild(){
+  Object.keys(C_ORIG).forEach(id => { const el = document.getElementById(id); if(el) el.value = C_ORIG[id]; });
+  FUNDS.forEach((f,i) => { const el = document.getElementById('fund_'+i); if(el) el.value = f.pct; });
+  validateFunds(); updateChildPreview(); updateChildChangelog();
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+buildFundGrid();
+validateFunds();
+updateParentPreview();
+updateChildPreview();
+
+// attach listeners — parent
+document.querySelectorAll('[id^="p_"]').forEach(el => {
+  el.addEventListener('input',  () => { updateParentPreview(); updateParentChangelog(); });
+  el.addEventListener('change', () => { updateParentPreview(); updateParentChangelog(); });
+});
+
+// attach listeners — child
+document.querySelectorAll('[id^="c_"]').forEach(el => {
+  el.addEventListener('input',  () => { updateChildPreview(); updateChildChangelog(); });
+  el.addEventListener('change', () => { updateChildPreview(); updateChildChangelog(); });
+});
+</script>
+</body>
+</html>

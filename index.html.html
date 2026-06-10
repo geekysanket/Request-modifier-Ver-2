@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HDFC Life — API Request Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link href="gemini-code-C2I Plus.html"/>
+<link href="hdfc_request_modifier_Supreme Plus.html"/>
+<link href="hdfc_combo_c2i_modifier.html"/>
+<style>
+  :root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --surface2: #f9f8f5;
+    --border: #e2e0d8;
+    --border-strong: #c8c5bc;
+    --text: #1a1916;
+    --text-2: #6b6860;
+    --text-3: #9c9a94;
+    --accent: #d4421c;
+    --accent-soft: #fdf0ec;
+    --accent-border: #f0b9aa;
+    --parent: #6b3ecf;
+    --parent-soft: #f4f0fd;
+    --child: #1a7f72;
+    --child-soft: #edf8f7;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,.04), 0 6px 16px rgba(0,0,0,.04);
+    --font: 'DM Sans', sans-serif;
+  }
+  
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Header Navbar */
+  .header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 2rem; display: flex; align-items: center; justify-content: space-between;
+    height: 65px; position: sticky; top: 0; z-index: 100;
+  }
+  .header-brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 36px; height: 36px; background: var(--accent);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  }
+  .brand-icon svg { width: 20px; height: 20px; fill: white; }
+  .brand-name { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+  .brand-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+  .header-version { font-size: 11px; font-weight: 600; color: var(--text-3); background: var(--surface2); padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border); }
+
+  /* Main Viewport Container */
+  .container {
+    max-width: 1100px; width: 100%; margin: auto; padding: 3rem 2rem;
+    display: flex; flex-direction: column; gap: 2.5rem;
+  }
+
+  /* Intro Section */
+  .intro { text-align: center; max-width: 600px; margin: 0 auto; }
+  .intro h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 8px; }
+  .intro p { font-size: 14px; color: var(--text-2); line-height: 1.5; }
+
+  /* Responsive Cards Grid Layout */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+
+  /* Product Nav Cards */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 1.75rem; display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: var(--shadow); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    text-decoration: none; color: inherit; position: relative; overflow: hidden;
+  }
+  .card:hover {
+    transform: translateY(-4px); border-color: var(--border-strong);
+    box-shadow: 0 4px 6px rgba(0,0,0,.04), 0 12px 24px rgba(0,0,0,.06);
+  }
+
+  /* Card Type Tags styling */
+  .tag-row { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+  .tag { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; letter-spacing: .04em; text-transform: uppercase; }
+  .tag-term { background: #fdf0f5; color: #c0345f; border: 1px solid #f9cbd9; }
+  .tag-ulip { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .tag-combo { background: var(--parent-soft); color: var(--parent); border: 1px solid #d4c5f5; }
+  .tag-child-spec { background: var(--child-soft); color: var(--child); border: 1px solid #b5e0dc; }
+
+  .card-title { font-size: 18px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+  .card-title svg { width: 16px; height: 16px; color: var(--text-3); transition: transform .2s ease, color .2s ease; }
+  .card:hover .card-title svg { transform: translateX(3px); color: var(--text); }
+  
+  .card-desc { font-size: 13.5px; color: var(--text-2); line-height: 1.5; margin-bottom: 1.5rem; flex-grow: 1; }
+
+  /* Technical specifications summary row */
+  .meta-box {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 12px; font-size: 11px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .meta-line { display: flex; justify-content: space-between; }
+  .meta-label { color: var(--text-3); }
+  .meta-val { font-family: 'DM Mono', monospace; color: var(--text-2); font-weight: 500; }
+
+  /* Footer layout */
+  .footer { margin-top: auto; border-top: 1px solid var(--border); background: var(--surface); text-align: center; padding: 1.25rem; font-size: 12px; color: var(--text-3); }
+
+  @media (max-width: 768px) {
+    .container { padding: 2rem 1rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 20 20"><path d="M10 2L3 7v11h4v-6h6v6h4V7L10 2z"/></svg>
+    </div>
+    <div>
+      <div class="brand-name">HDFC Life</div>
+      <div class="brand-sub">API Sandbox Operations</div>
+    </div>
+  </div>
+  <span class="header-version">v2.1 Unified Console</span>
+</header>
+
+<main class="container">
+  
+  <div class="intro">
+    <h1>API Request Payload Modifiers</h1>
+    <p>Select a direct product environment platform dashboard link context variant below to easily structure, modify parameters, monitor mutation histories, and simulate endpoint post actions.</p>
+  </div>
+
+  <div class="grid">
+
+    <a href="hdfc_request_modifier_Supreme%20Plus.html" class="card">
+      <div>
+        <div class="tag-row">
+          <span class="tag tag-term">Term Plan</span>
+          <span class="tag tag-child-spec">P1C2PSPE</span>
+        </div>
+        <div class="card-title">
+          CLICK 2 Protect Supreme Plus
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </div>
+        <div class="card-desc">Comprehensive dynamic data modification interface tracking child payload models, partner/husband waiver parameters, premium variations and coverage terms.</div>
+      </div>
+      <div class="meta-box">
+        <div class="meta-line"><span class="meta-label">Handler Target</span><span class="meta-val">quotefinalizenonassistedjson</span></div>
+        <div class="meta-line"><span class="meta-label">Integration Source</span><span class="meta-val">OCP_ONLINE</span></div>
+      </div>
+    </a>
+
+    <a href="gemini-code-C2I%20Plus.html" class="card">
+      <div>
+        <div class="tag-row">
+          <span class="tag tag-ulip">ULIP Investment</span>
+          <span class="tag tag-child-spec">ULC2IPS</span>
+        </div>
+        <div class="card-title">
+          CLICK 2 Invest Plus
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </div>
+        <div class="card-desc">Dedicated Unit Linked Policy modifier featuring absolute portfolio configuration, customizable programmatic fund allocation, percentage checks, and real-time transaction ID generation.</div>
+      </div>
+      <div class="meta-box">
+        <div class="meta-line"><span class="meta-label">Handler Target</span><span class="meta-val">ulc2ipsBazaarJson</span></div>
+        <div class="meta-line"><span class="meta-label">Integration Source</span><span class="meta-val">PolicyBazaar_C2W_E2E</span></div>
+      </div>
+    </a>
+
+    <a href="hdfc_combo_c2i_modifier.html" class="card">
+      <div>
+        <div class="tag-row">
+          <span class="tag tag-combo">Combo Solution</span>
+          <span class="tag tag-child-spec">P1C2PSNE + ULC2IPS</span>
+        </div>
+        <div class="card-title">
+          Combo Plan Term &amp; Investment
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </div>
+        <div class="card-desc">Advanced decoupled tab configuration allowing multi-tiered state alignment. Connect operational parent variables cleanly to downstream child parameters instantly.</div>
+      </div>
+      <div class="meta-box">
+        <div class="meta-line"><span class="meta-label">Handler Target</span><span class="meta-val">Dual Endpoint Routing Flow</span></div>
+        <div class="meta-line"><span class="meta-label">Integration Source</span><span class="meta-val">MyMix System Sandbox</span></div>
+      </div>
+    </a>
+
+  </div>
+</main>
+
+<footer class="footer">
+  &copy; 2026 HDFC Life Insurance Company Limited. Sandbox Internal Systems Operational Console Interface.
+</footer>
+
+</body>
+</html>

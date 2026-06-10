@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HDFC Life — API Request Modifier (ULC2IPS)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --surface2: #f9f8f5;
+    --border: #e2e0d8;
+    --border-strong: #c8c5bc;
+    --text: #1a1916;
+    --text-2: #6b6860;
+    --text-3: #9c9a94;
+    --accent: #d4421c;
+    --accent-soft: #fdf0ec;
+    --accent-border: #f0b9aa;
+    --success: #1a7f4b;
+    --success-soft: #edf8f2;
+    --info: #1a5fa8;
+    --info-soft: #edf3fc;
+    --warn: #a86d1a;
+    --warn-soft: #fdf5e8;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.04);
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  .header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 2rem; display: flex; align-items: center; justify-content: space-between;
+    height: 60px; position: sticky; top: 0; z-index: 100;
+  }
+  .header-brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 32px; height: 32px; background: var(--accent);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  }
+  .brand-icon svg { width: 18px; height: 18px; fill: white; }
+  .brand-name { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .brand-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+  .header-tag {
+    font-size: 11px; font-weight: 500;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid var(--accent-border);
+    padding: 3px 10px; border-radius: 20px; letter-spacing: .02em;
+  }
+
+  .layout {
+    display: grid; grid-template-columns: 1fr 380px;
+    gap: 0; min-height: calc(100vh - 60px);
+  }
+  .main { padding: 2rem; overflow-y: auto; }
+  .sidebar {
+    border-left: 1px solid var(--border); background: var(--surface);
+    padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;
+  }
+
+  .section-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); margin-bottom: 1rem;
+    overflow: hidden; box-shadow: var(--shadow);
+    animation: slideUp .3s ease both;
+  }
+  @keyframes slideUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .section-card:nth-child(1){animation-delay:.05s}
+  .section-card:nth-child(2){animation-delay:.1s}
+  .section-card:nth-child(3){animation-delay:.15s}
+  .section-card:nth-child(4){animation-delay:.20s}
+
+  .section-header {
+    padding: .875rem 1.25rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; background: var(--surface2);
+  }
+  .section-icon {
+    width: 28px; height: 28px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .icon-blue  { background: var(--info-soft); color: var(--info); }
+  .icon-green { background: var(--success-soft); color: var(--success); }
+  .icon-orange{ background: var(--warn-soft); color: var(--warn); }
+  .icon-purple{ background: #f4f0fd; color: #6b3ecf; }
+
+  .section-title { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+  .section-desc  { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+  .section-body  { padding: 1.25rem; }
+
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 11px; font-weight: 500; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: .05em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .field input, .field select {
+    font-family: var(--font); font-size: 13.5px; color: var(--text);
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 8px 11px; outline: none; width: 100%;
+    transition: border-color .15s, background .15s, box-shadow .15s;
+    -webkit-appearance: none;
+  }
+  .field input:hover, .field select:hover { border-color: var(--border-strong); }
+  .field input:focus, .field select:focus {
+    border-color: var(--accent); background: var(--surface);
+    box-shadow: 0 0 0 3px rgba(212,66,28,.1);
+  }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6860' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; cursor: pointer;
+  }
+
+  /* Fixed Input Wrapper for % Inside Field Grid */
+  .input-container { position: relative; display: flex; align-items: center; }
+  .input-container input { padding-right: 24px; text-align: left; }
+  .input-container .unit {
+    position: absolute; right: 10px; font-size: 12px;
+    color: var(--text-3); font-weight: 500; pointer-events: none;
+  }
+
+  /* Sidebar */
+  .sidebar-section { display: flex; flex-direction: column; gap: 8px; }
+  .sidebar-label { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; }
+  .endpoint-box {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 12px; font-family: var(--mono); font-size: 11px; color: var(--text-2);
+    word-break: break-all; line-height: 1.5;
+  }
+  .endpoint-method {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    background: var(--accent); color: white; padding: 2px 7px; border-radius: 4px;
+    margin-bottom: 5px; font-family: var(--font); letter-spacing: .04em;
+  }
+  .btn {
+    font-family: var(--font); font-size: 13.5px; font-weight: 500;
+    padding: 10px 16px; border-radius: var(--radius); border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background .15s, transform .1s, box-shadow .15s; width: 100%;
+  }
+  .btn:hover { background: var(--surface2); box-shadow: var(--shadow); }
+  .btn:active { transform: scale(.98); }
+  .btn-send {
+    background: var(--accent); color: white; border-color: var(--accent);
+    font-size: 14px; font-weight: 600; padding: 12px; letter-spacing: -.01em;
+  }
+  .btn-send:hover { background: #be3817; border-color: #be3817; }
+  .btn-send:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+  .divider { height: 1px; background: var(--border); margin: .5rem 0; }
+  .changed-badge {
+    font-size: 10px; font-weight: 600;
+    background: var(--warn-soft); color: var(--warn);
+    border: 1px solid #f0d4aa; padding: 2px 7px; border-radius: 20px;
+    letter-spacing: .02em; display: none; margin-left: auto;
+  }
+  .changed-badge.show { display: inline-block; }
+  .changelog {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 12px; font-size: 12px; color: var(--text-2);
+    min-height: 60px; max-height: 140px; overflow-y: auto; line-height: 1.6;
+  }
+  .changelog-item { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; }
+  .changelog-key { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 500; }
+  .changelog-empty { color: var(--text-3); font-style: italic; }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; width: fit-content;
+  }
+  .status-ok  { background: var(--success-soft); color: var(--success); }
+  .status-err { background: #fef0f0; color: #c0341e; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .res-body {
+    background: #1c1c1c; color: #d4d0c8; font-family: var(--mono); font-size: 11px;
+    border-radius: var(--radius); padding: 12px; max-height: 260px; overflow-y: auto;
+    white-space: pre-wrap; word-break: break-all; line-height: 1.6; border: 1px solid #333;
+  }
+  .res-body::-webkit-scrollbar { width: 4px; }
+  .res-body::-webkit-scrollbar-thumb { background: #444; border-radius: 2px; }
+  .copy-btn {
+    font-family: var(--font); font-size: 11px; background: none; border: none;
+    color: var(--text-3); cursor: pointer; padding: 2px 6px; border-radius: 5px;
+    display: flex; align-items: center; gap: 4px; transition: color .15s, background .15s;
+  }
+  .copy-btn:hover { color: var(--text); background: var(--surface2); }
+  .spinner {
+    width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3);
+    border-top-color: white; border-radius: 50%; animation: spin .6s linear infinite; flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { border-left: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 20 20"><path d="M10 2L3 7v11h4v-6h6v6h4V7L10 2z"/></svg>
+    </div>
+    <div>
+      <div class="brand-name">HDFC Life</div>
+      <div class="brand-sub">API Request Modifier</div>
+    </div>
+  </div>
+  <span class="header-tag">ULC2IPS · PolicyBazaar Request</span>
+</header>
+
+<div class="layout">
+  <div class="main">
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-blue">👤</div>
+        <div><div class="section-title">Life assured</div><div class="section-desc">Primary insured person details</div></div>
+        <span id="badge-la" class="changed-badge">Modified</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid">
+          <div class="field"><label>First name</label><input id="fname" value="SUNANDA" data-orig="SUNANDA" /></div>
+          <div class="field"><label>Last name</label><input id="lname" value="PALAV" data-orig="PALAV" /></div>
+          <div class="field"><label>Date of birth</label><input id="dob" value="23/02/2006" data-orig="23/02/2006" placeholder="DD/MM/YYYY" /></div>
+          <div class="field"><label>Gender</label>
+            <select id="gender" data-orig="GEN_M">
+              <option value="GEN_M">Male</option>
+              <option value="GEN_F">Female</option>
+            </select>
+          </div>
+          <div class="field"><label>Email</label><input id="email" value="testingulc2ips@gmail.com" data-orig="testingulc2ips@gmail.com" /></div>
+          <div class="field"><label>Mobile</label><input id="mobno" value="9898989898" data-orig="9898989898" /></div>
+          <div class="field"><label>Mobile Prefix</label><input id="mobnopre" value="91" data-orig="91" /></div>
+          <div class="field"><label>State</label><input id="state" value="MAHA" data-orig="MAHA" /></div>
+          <div class="field"><label>City code</label><input id="city" value="CTY_MUMB21" data-orig="CTY_MUMB21" /></div>
+          <div class="field"><label>Nationality</label><input id="nationality" value="NATION_IND_CD" data-orig="NATION_IND_CD" /></div>
+          <div class="field"><label>Resident status</label>
+            <select id="residentstatus" data-orig="RESS_RI">
+              <option value="RESS_RI">Resident Indian</option>
+              <option value="RESS_NRI">NRI</option>
+            </select>
+          </div>
+          <div class="field"><label>Country</label><input id="cntry" value="CNTRY_IND" data-orig="CNTRY_IND" /></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-green">📋</div>
+        <div><div class="section-title">Quote details</div><div class="section-desc">Coverage, premium and parameters</div></div>
+        <span id="badge-qt" class="changed-badge">Modified</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid">
+          <div class="field"><label>Premium (₹)</label><input id="premium" value="149620" data-orig="149620" /></div>
+          <div class="field"><label>Total Premium (₹)</label><input id="totpremium" value="149620" data-orig="149620" /></div>
+          <div class="field"><label>Sum assured (₹)</label><input id="sumAssured" value="1496200" data-orig="1496200" /></div>
+          <div class="field"><label>Policy term (yrs)</label><input id="term" value="20" data-orig="20" /></div>
+          <div class="field"><label>PPT</label><input id="ppt" value="10" data-orig="10" /></div>
+          <div class="field"><label>Frequency</label>
+            <select id="freq" data-orig="FREQ_1">
+              <option value="FREQ_1">Annual</option>
+              <option value="FREQ_2">Half-yearly</option>
+              <option value="FREQ_4">Quarterly</option>
+              <option value="FREQ_12">Monthly</option>
+            </select>
+          </div>
+          <div class="field"><label>Pay Method</label><input id="paymethod" value="MOP_ONLINE" data-orig="MOP_ONLINE" /></div>
+          <div class="field"><label>Touchpoint</label><input id="touchpoint" value="OCP" data-orig="OCP" /></div>
+          <div class="field"><label>Product</label><input id="product" value="ULC2IPS" data-orig="ULC2IPS" /></div>
+          <div class="field"><label>QNI Product</label><input id="qniproduct" value="ULC2IPS" data-orig="ULC2IPS" /></div>
+          <div class="field"><label>Option</label><input id="option" value="Classic" data-orig="Classic" /></div>
+          <div class="field"><label>Sub Option</label><input id="suboption" value="Fixed Term" data-orig="Fixed Term" /></div>
+          <div class="field"><label>Tobacco status</label>
+            <select id="tobstatus" data-orig="N">
+              <option value="N">Non-smoker</option>
+              <option value="Y">Smoker</option>
+            </select>
+          </div>
+          <div class="field"><label>PPT option</label>
+            <select id="pptOption" data-orig="LIMITED">
+              <option value="REGULAR">Regular</option>
+              <option value="LIMITED">Limited</option>
+              <option value="SINGLE">Single</option>
+            </select>
+          </div>
+          <div class="field"><label>Policy Charge</label><input id="policy_charge" value="Loyalty Plus" data-orig="Loyalty Plus" /></div>
+          <div class="field"><label>Inception Date</label><input id="incpDt" value="15/05/2026" data-orig="15/05/2026" /></div>
+          <div class="field"><label>Quote Date</label><input id="qtDt" value="15/05/2026" data-orig="15/05/2026" /></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-purple">📈</div>
+        <div><div class="section-title">Fund Allocation</div><div class="section-desc">Distribution parameters across portfolio</div></div>
+        <span id="badge-fd" class="changed-badge">Modified</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid">
+          <div class="field">
+            <label title="EQUITY_ADVANTAGE_FUND">Equity Advantage</label>
+            <div class="input-container"><input id="fund_0" value="0" data-orig="0"/><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label title="DIVERSIFIED_EQUITY_FUND">Diversified Equity</label>
+            <div class="input-container"><input id="fund_1" value="0" data-orig="0"/><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label title="BLUE_CHIP_FUND">Blue Chip</label>
+            <div class="input-container"><input id="fund_2" value="0" data-orig="0"/><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label title="OPPORTUNITIES_FUND">Opportunities</label>
+            <div class="input-container"><input id="fund_3" value="10" data-orig="10"/><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label title="DISCOVERY_FUND">Discovery</label>
+            <div class="input-container"><input id="fund_4" value="10" data-orig="10"/><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label title="BALANCED_FUND">Balanced Fund</label>
+            <div class="input-container"><input id="fund_5" value="10" data-orig="10"/><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label title="BOND_FUND">Bond Fund</label>
+            <div class="input-container"><input id="fund_6" value="10" data-orig="10"/><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label title="FLEXI_CAP_FUND">Flexi Cap</label>
+            <div class="input-container"><input id="fund_7" value="50" data-orig="50"/><span class="unit">%</span></div>
+          </div>
+          <div class="field">
+            <label title="TOP_500_SMART_VAL_50_FUND">Top 500 Smart Val</label>
+            <div class="input-container"><input id="fund_8" value="10" data-orig="10"/><span class="unit">%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-icon icon-orange">⚙️</div>
+        <div><div class="section-title">Transaction &amp; header</div><div class="section-desc">API credentials and operational variables</div></div>
+        <span id="badge-tx" class="changed-badge">Modified</span>
+      </div>
+      <div class="section-body">
+        <div class="field-grid">
+          <div class="field"><label>Source</label><input id="source" value="OCP_ONLINE" data-orig="OCP_ONLINE" /></div>
+          <div class="field"><label>User ID</label><input id="userid" value="pb_ocp_001" data-orig="pb_ocp_001" /></div>
+          <div class="field"><label>Transaction ID</label><input id="txnid" value="pay_Ra4974ZZcQGu2D" data-orig="pay_Ra4974ZZcQGu2D" /></div>
+          <div class="field"><label>Agent code</label><input id="agentcd" value="00399206" data-orig="00399206" /></div>
+          <div class="field"><label>Ops Source</label><input id="opssource" value="PolicyBazaar_C2W_E2E" data-orig="PolicyBazaar_C2W_E2E" /></div>
+          <div class="field"><label>Ops Journey</label><input id="opsjourney" value="SH" data-orig="SH" /></div>
+        </div>
+      </div>
+    </div>
+
+  </div><aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Endpoint</div>
+      <div class="endpoint-box">
+        <div class="endpoint-method">POST</div>
+        https://integrate-u.hdfclife.com/uatp/api/quote/ulc2ipsBazaarJson
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sidebar-section">
+      <button class="btn btn-send" id="send-btn" onclick="sendRequest()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Send request
+      </button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn" onclick="copyJSON()" id="copy-json-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy JSON
+        </button>
+        <button class="btn" onclick="generateTxnId()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+          New TxnID
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sidebar-section" id="res-section" style="display:none;">
+      <div class="sidebar-label">Response</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div id="status-line"></div>
+        <div class="res-body" id="res-body"></div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="copy-btn" onclick="copyResponse()">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy response
+          </button>
+        </div>
+      </div>
+      <div class="divider"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Changes made</div>
+      <div class="changelog" id="changelog">
+        <span class="changelog-empty">No changes yet — fields match original</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section" style="margin-top:auto;">
+      <button class="btn" onclick="resetAll()" style="font-size:12px;color:var(--text-3);">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        Reset all to original
+      </button>
+    </div>
+  </aside>
+</div>
+
+<script>
+const FUND_NAMES = [
+  "EQUITY_ADVANTAGE_FUND", "DIVERSIFIED_EQUITY_FUND", "BLUE_CHIP_FUND",
+  "OPPORTUNITIES_FUND", "DISCOVERY_FUND", "BALANCED_FUND",
+  "BOND_FUND", "FLEXI_CAP_FUND", "TOP_500_SMART_VAL_50_FUND"
+];
+
+const ORIG = {
+  fname:'SUNANDA', lname:'PALAV', dob:'23/02/2006', gender:'GEN_M',
+  email:'testingulc2ips@gmail.com', mobno:'9898989898', mobnopre:'91',
+  nationality:'NATION_IND_CD', residentstatus:'RESS_RI', state:'MAHA',
+  city:'CTY_MUMB21', cntry:'CNTRY_IND',
+  incpDt:'15/05/2026', qtDt:'15/05/2026', premium:'149620',
+  sumAssured:'1496200', term:'20', ppt:'10', freq:'FREQ_1',
+  paymethod:'MOP_ONLINE', touchpoint:'OCP', product:'ULC2IPS',
+  option:'Classic', suboption:'Fixed Term', tobstatus:'N',
+  qniproduct:'ULC2IPS', pptOption:'LIMITED', policy_charge:'Loyalty Plus',
+  source:'OCP_ONLINE', userid:'pb_ocp_001', txnid:'pay_Ra4974ZZcQGu2D',
+  totpremium:'149620', agentcd:'00399206', opssource:'PolicyBazaar_C2W_E2E', opsjourney:'SH',
+  fund_0:'0', fund_1:'0', fund_2:'0', fund_3:'10', fund_4:'10', fund_5:'10', fund_6:'10', fund_7:'50', fund_8:'10'
+};
+
+const LABELS = {
+  fname:'First name', lname:'Last name', dob:'DOB', gender:'Gender',
+  email:'Email', mobno:'Mobile', mobnopre:'Mobile pre', nationality:'Nationality',
+  residentstatus:'Resident status', state:'State', city:'City', cntry:'Country',
+  incpDt:'Inception Date', qtDt:'Quote Date', premium:'Premium',
+  sumAssured:'Sum assured', term:'Term', ppt:'PPT', freq:'Frequency',
+  paymethod:'Pay Method', touchpoint:'Touchpoint', product:'Product',
+  option:'Option', suboption:'Sub option', tobstatus:'Tobacco',
+  qniproduct:'QNI Product', pptOption:'PPT Option', policy_charge:'Policy Charge',
+  source:'Source', userid:'User ID', txnid:'TxnID', totpremium:'Total Premium',
+  agentcd:'Agent Code', opssource:'Ops Source', opsjourney:'Ops Journey',
+  fund_0:'Eq Adv Fund %', fund_1:'Div Eq Fund %', fund_2:'Blue Chip %', fund_3:'Opp Fund %',
+  fund_4:'Discovery %', fund_5:'Balanced %', fund_6:'Bond Fund %', fund_7:'Flexi Cap %', fund_8:'Top 500 Val %'
+};
+
+const SECTIONS = {
+  'badge-la': ['fname','lname','dob','gender','email','mobno','mobnopre','nationality','residentstatus','state','city','cntry'],
+  'badge-qt': ['incpDt','qtDt','premium','sumAssured','term','ppt','freq','paymethod','touchpoint','product','option','suboption','tobstatus','qniproduct','pptOption','policy_charge'],
+  'badge-fd': ['fund_0','fund_1','fund_2','fund_3','fund_4','fund_5','fund_6','fund_7','fund_8'],
+  'badge-tx': ['source','userid','txnid','totpremium','agentcd','opssource','opsjourney']
+};
+
+function v(id){ return document.getElementById(id).value; }
+
+function buildPayload(){
+  const fundsArray = FUND_NAMES.map((name, index) => {
+    return {
+      percent: v('fund_' + index),
+      name_cd: name
+    };
+  });
+
+  return {
+    head: { source: v('source'), userid: v('userid'), txnid: v('txnid') },
+    body: {
+      quotedtls: {
+        incpDt: v('incpDt'), qtDt: v('qtDt'), jnk: "N", nri: "N",
+        fund: fundsArray,
+        premium: v('premium'), sumAssured: v('sumAssured'), term: v('term'), ppt: v('ppt'),
+        freq: v('freq'), paymethod: v('paymethod'), touchpoint: v('touchpoint'),
+        product: v('product'), option: v('option'), suboption: v('suboption'),
+        qtstatus: "FINALIZED", tobstatus: v('tobstatus'), isInsured: "Y", qniproduct: v('qniproduct'),
+        lifeassured: [{
+          fname: v('fname'), lname: v('lname'), dob: v('dob'),
+          gender: v('gender'), email: v('email'), mobno: v('mobno'), mobnopre: v('mobnopre'),
+          nationality: v('nationality'), residentstatus: v('residentstatus'),
+          state: v('state'), city: v('city'), isPrimary: "Y", cntry: v('cntry')
+        }],
+        pptOption: v('pptOption'), proposerBuyingForItself: "Yes", isproposer: "Y",
+        prmmulfactor: "1", isnpFlg: "N", policy_charge: v('policy_charge')
+      },
+      outputFmt: "JSON",
+      totpremium: v('totpremium'), agentcd: v('agentcd'),
+      opssource: v('opssource'), opsjourney: v('opsjourney'), generateonlyflag: "N"
+    }
+  };
+}
+
+function updateChangelog(){
+  const cl = document.getElementById('changelog');
+  const changes = [];
+  Object.keys(ORIG).forEach(id => {
+    const el = document.getElementById(id);
+    if(el && el.value !== ORIG[id]) changes.push({ label: LABELS[id]||id, to: el.value });
+  });
+  Object.entries(SECTIONS).forEach(([badge, fields])=>{
+    const b = document.getElementById(badge);
+    if(b) b.classList.toggle('show', fields.some(f=>{ const el=document.getElementById(f); return el && el.value !== ORIG[f]; }));
+  });
+  cl.innerHTML = changes.length === 0
+    ? '<span class="changelog-empty">No changes yet — fields match original</span>'
+    : changes.map(c => `<div class="changelog-item"><span class="changelog-key">${c.label}</span><span style="color:var(--text-3)">→</span><span>${c.to}</span></div>`).join('');
+}
+
+document.querySelectorAll('input, select').forEach(el => {
+  el.addEventListener('input', updateChangelog);
+  el.addEventListener('change', updateChangelog);
+});
+
+let lastResponse = '';
+
+async function sendRequest(){
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Sending…';
+  document.getElementById('res-section').style.display = 'flex';
+  document.getElementById('res-section').style.flexDirection = 'column';
+  document.getElementById('status-line').innerHTML = '';
+  document.getElementById('res-body').textContent = 'Waiting for response…';
+  const t0 = Date.now();
+  try {
+    const res = await fetch('https://integrate-u.hdfclife.com/uatp/api/quote/ulc2ipsBazaarJson',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify(buildPayload())
+    });
+    const elapsed = Date.now()-t0;
+    const text = await res.text();
+    lastResponse = text;
+    let pretty = text;
+    try { pretty = JSON.stringify(JSON.parse(text),null,2); } catch(e){}
+    const badge = document.createElement('div');
+    badge.className = 'status-badge ' + (res.ok?'status-ok':'status-err');
+    badge.innerHTML = `<span class="status-dot"></span>${res.status} ${res.statusText} &nbsp;·&nbsp; ${elapsed}ms`;
+    document.getElementById('status-line').innerHTML = '';
+    document.getElementById('status-line').appendChild(badge);
+    document.getElementById('res-body').textContent = pretty;
+  } catch(e) {
+    document.getElementById('status-line').innerHTML = '<div class="status-badge status-err"><span class="status-dot"></span>Network / CORS error</div>';
+    document.getElementById('res-body').textContent = e.message + '\n\n(The endpoint may require same-origin or a CORS proxy)';
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send request';
+}
+
+function copyJSON(){
+  navigator.clipboard.writeText(JSON.stringify(buildPayload(),null,2)).then(()=>{
+    const b = document.getElementById('copy-json-btn');
+    b.innerHTML = '✓ Copied!';
+    setTimeout(()=>b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy JSON', 1600);
+  });
+}
+
+function copyResponse(){
+  navigator.clipboard.writeText(lastResponse);
+}
+
+function generateTxnId(){
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let dynamicStr = '';
+  for (let i = 0; i < 14; i++) {
+    dynamicStr += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  document.getElementById('txnid').value = 'pay_' + dynamicStr;
+  updateChangelog();
+}
+
+function resetAll(){
+  Object.keys(ORIG).forEach(id=>{ const el=document.getElementById(id); if(el) el.value=ORIG[id]; });
+  updateChangelog();
+}
+
+updateChangelog();
+</script>
+</body>
+</html>
